@@ -28,6 +28,7 @@ button:disabled{opacity:.4;cursor:default}
 #band .top{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
 #band .n{font:400 30px/1 "Black Han Sans",sans-serif;text-align:right}
 #band p{font-weight:500}
+#bk{display:block;background:#0000;color:var(--on);padding:0 14px 0 0;margin:-14px 0 0;min-height:44px}
 .bar{height:8px;background:#0003;border-radius:4px;margin-top:16px;overflow:hidden}.bar i{display:block;height:100%;background:var(--on);transition:width .2s}
 .rod{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:var(--g,14px);margin-top:20px;position:relative;isolation:isolate}
 .rod::before{content:"";position:absolute;z-index:-1;left:-16px;right:-16px;top:50%;height:12px;margin-top:-6px;background:linear-gradient(#77715a,#3c3a33 60%,#24231f)}
@@ -189,12 +190,14 @@ function patch(k){const a=sets(exOf(k)),box=$("ex-"+k),b=best(k,S.date);if(!box)
     r.classList.toggle("done",s.d);r.querySelector(".ck").setAttribute("aria-pressed",s.d);const pr=s.d&&b!==null&&s.w>b;r.classList.toggle("pr",pr);r.firstChild.textContent=pr?"최고":i+1});
   const h=$("up-"+k);if(h)h.hidden=a.some(s=>s.d)||a.every(s=>s.w>=+h.dataset.w);$("sub-"+k).disabled=a.length<2||a.at(-1).d}
 const lab=d=>d.wds.length?ORD.filter(w=>d.wds.includes(w)).map(w=>WD[w]).join(""):D.days.indexOf(d)+1;
-function head(){const h=$("hd");if(!D.days.length&&S.v!=="calendar"&&S.v!=="progress"){h.innerHTML=`<p>로그인 없이, 기록은 내 기기에만</p><h1>운동 기록</h1>`;return}
+function head(){draw();if(canBack())$("hd").insertAdjacentHTML("afterbegin",'<button id="bk" data-a="bk">‹ 뒤로</button>')}
+const canBack=()=>S.ed||S.v!=="today"||D.days.length>0&&(S.pick||S.date!==today()||!logs().length);
+function draw(){const h=$("hd");if(S.pick||!D.days.length&&S.v!=="calendar"&&S.v!=="progress"){h.innerHTML=`<p>${S.pick?"지난 기록은 그대로 남아요":"로그인 없이, 기록은 내 기기에만"}</p><h1>${S.pick?"루틴 고르기":"운동 기록"}</h1>`;return}
   if(S.v!=="today"){const l=logs().filter(any),t=dn(today()),m=t-(wd(t)+6)%7;h.innerHTML={calendar:`<p>이번 주 ${l.filter(x=>dn(x.date)>=m&&dn(x.date)<m+7).length}회 · 이번 달 ${l.filter(x=>x.date.startsWith(today().slice(0,7))).length}회</p><h1>지난 운동</h1>`,progress:`<p>날짜별 가장 무거운 세트</p><h1>무게 변화</h1>`,routine:`<p>운동 요일과 종목을 내 마음대로</p><h1>내 루틴</h1>`}[S.v];return}
   const d=dayOf(S.day),all=list().flatMap(sets),n=all.filter(s=>s.d).length;
   h.innerHTML=`<div class="top"><div><p>${S.date===today()?"오늘 ":""}${kdw(S.date)}</p><h1 style="overflow-wrap:anywhere">${esc(d?.name||cur()?.name||"운동")}</h1></div><p>${n&&n===all.length?"모두 끝! ":""}<span class="n">${n}/${all.length}</span> 세트</p></div>
   <div class="rod${D.days.length>5?" many":""}" role="group" aria-label="운동 선택" style="--n:${D.days.length};--g:${D.days.length>4?6:14}px">${D.days.map(x=>`<button id="d-${x.id}" data-a="day" data-k="${x.id}" aria-label="${esc(x.name)}" aria-pressed="${x===d}"><b style="font-size:${[22,20,16,13][Math.min(3,String(lab(x)).length-1)]}px">${lab(x)}</b><span>${esc(x.name)}</span></button>`).join("")}</div><div class="bar"><i style="width:${all.length?n/all.length*100:0}%"></i></div>`}
-function vStart(){$("main").innerHTML=`<div style="padding-top:22px;max-width:620px"><h2>어떤 루틴으로 시작할까요?</h2><p class="soft">요일, 종목, 세트는 나중에 언제든 바꿀 수 있어요.</p>${TPL.map((t,i)=>`<button class="card" id="t-${i}" data-a="tpl" data-n="${i}"><b>${t.n}</b><span>${t.d}. ${t.days.map(d=>d[0]).join(", ")}</span></button>`).join("")}<button class="card" id="t-x" data-a="tpl" data-n="-1"><b>직접 만들기</b><span>빈 루틴에서 종목을 하나씩 추가해요.</span></button>
+function vStart(){$("main").innerHTML=`<div style="padding-top:22px;max-width:620px"><h2>어떤 루틴으로 시작할까요?</h2><p class="soft">${D.days.length?"고르면 지금 루틴이 새 루틴으로 바뀌어요.":"요일, 종목, 세트는 나중에 언제든 바꿀 수 있어요."}</p>${TPL.map((t,i)=>`<button class="card" id="t-${i}" data-a="tpl" data-n="${i}"><b>${t.n}</b><span>${t.d}. ${t.days.map(d=>d[0]).join(", ")}</span></button>`).join("")}<button class="card" id="t-x" data-a="tpl" data-n="-1"><b>직접 만들기</b><span>빈 루틴에서 종목을 하나씩 추가해요.</span></button>
   <div class="act"><label for="imp"><span class="soft">쓰던 기록이 있나요?</span></label><button id="impb" data-a="imp">백업 파일 불러오기</button><input id="imp" class="file" type="file" accept=".json,application/json" tabindex="-1"><span id="cp" role="status"></span></div></div>`}
 function vToday(){if(!D.days.length)return vStart();const t=today(),isT=S.date===t,l=list(),nx=nextDay(t);let note="";
   if(!isT)note=`${kdw(S.date)} 기록을 보고 있어요. <button id="back" data-a="back">오늘로 돌아가기</button>`;else if(nx.n!==null&&nx.n!==dn(t))note=`오늘은 쉬는 날이에요. 다음 운동은 ${kdw(ds(nx.n))}이에요. 지금 체크하면 오늘 날짜로 저장돼요.`;
@@ -225,14 +228,14 @@ function vRoutine(){if(!D.days.length)return vStart();const on=(a,b)=>`aria-pres
   $("main").innerHTML=`<div class="two" style="padding-top:0"><section>${D.days.map(d=>{const open=S.open===d.id;return`<div class="day" id="day-${d.id}"><div class="exh"><h2>${esc(d.name)}</h2><button id="do-${d.id}" data-a="dopen" data-k="${d.id}" aria-expanded="${open}">${open?"닫기":"요일·이름"}</button></div>
   ${open?`${field("dn-"+d.id,"","이름",d.name,`maxlength="20" data-dn="${d.id}"`)}<div class="wds" role="group" aria-label="운동 요일">${ORD.map(w=>`<button id="wd-${w}" data-a="wd" data-k="${d.id}" data-n="${w}" aria-pressed="${d.wds.includes(w)}">${WD[w]}</button>`).join("")}</div><div class="act" style="margin-top:8px">${S.ask===d.id?`<button id="dd-y" data-a="ddyes" data-k="${d.id}" style="background:var(--red);color:#121214">정말 삭제</button><button data-a="askno">취소</button>`:`<button id="dd" class="bad" data-a="ask" data-k="${d.id}" style="padding-left:0">이 날 삭제</button>`}</div>`:`<p class="soft sm">${d.wds.length?ORD.filter(w=>d.wds.includes(w)).map(w=>WD[w]).join("·")+"요일":"요일 없음 · 순서대로 진행"}</p>`}
   ${d.items.map((e,i)=>S.ed?.day===d.id&&S.ed.k===e.k?form():`<div class="it"><button class="go" id="er-${d.id}-${e.k}" data-a="ed" data-k="${e.k}" data-d="${d.id}">${esc(nm(e.k))}<br><span class="sm soft">${aim(e)} · ${rs(e.rest)}</span></button><div class="seg"><button id="u-${d.id}-${e.k}" data-a="mv" data-d="${d.id}" data-i="${i}" data-n="-1" aria-label="${esc(nm(e.k))} 위로"${i?"":" disabled"}>↑</button><button id="v-${d.id}-${e.k}" data-a="mv" data-d="${d.id}" data-i="${i}" data-n="1" aria-label="${esc(nm(e.k))} 아래로"${i<d.items.length-1?"":" disabled"}>↓</button></div></div>`).join("")}
-  ${S.ed?.day===d.id&&!S.ed.k?`<div style="margin-top:12px">${form()}</div>`:`<button id="add-${d.id}" data-a="exadd" data-d="${d.id}" style="margin-top:12px">운동 추가</button>`}</div>`}).join("")}${D.days.length<7?`<button id="dayadd" data-a="dayadd" class="yes" style="margin-top:20px">운동하는 날 추가</button>`:""}</section>
+  ${S.ed?.day===d.id&&!S.ed.k?`<div style="margin-top:12px">${form()}</div>`:`<button id="add-${d.id}" data-a="exadd" data-d="${d.id}" style="margin-top:12px">운동 추가</button>`}</div>`}).join("")}${D.days.length<7?`<button id="dayadd" data-a="dayadd" class="yes" style="margin-top:20px">운동하는 날 추가</button>`:""} <button id="pick" data-a="pick" style="margin-top:20px">다른 루틴 고르기</button></section>
   <section style="padding-top:22px"><h2>기록 설정</h2><div style="padding:12px 0;border-bottom:1px solid var(--line)"><p style="margin-bottom:8px">+/− 한 번에 바뀌는 무게</p><div class="seg">${[1,2.5,5,10].map(x=>`<button id="s${x*10}" data-a="set" data-k="step" data-v="${x}" ${on(D.step,x)}>${x}kg</button>`).join("")}</div></div>
   <div class="line"><span>세트 체크 후 휴식 타이머</span><div class="seg"><button id="t1" data-a="set" data-k="timer" data-v="true" ${on(D.timer,true)}>켜기</button><button id="t0" data-a="set" data-k="timer" data-v="false" ${on(D.timer,false)}>끄기</button></div></div>
   <h2 style="margin-top:28px">백업</h2><p class="soft">기록은 이 기기의 브라우저에만 저장돼요. 브라우저 데이터를 지우거나 휴대폰을 바꾸면 사라지니 가끔 백업해 주세요.</p><p class="sm soft">${D.backup?"마지막 백업 "+sd(D.backup):"아직 백업한 적이 없어요."}</p>
   <div class="act"><button id="exp" class="yes" data-a="exp">백업 파일 저장</button><button id="impb" data-a="imp">백업 불러오기</button><button id="copy" data-a="copy">엑셀용으로 복사</button><input id="imp" class="file" type="file" accept=".json,application/json" tabindex="-1" aria-label="백업 파일"></div>${pend?`<p style="margin-top:14px">불러오면 지금 기록과 루틴이 백업 파일의 내용으로 바뀌어요. 파일에는 운동 ${Object.keys(pend.logs).length}회가 들어 있어요.</p><div class="act"><button id="impy" data-a="impyes" class="yes">바꾸기</button><button data-a="impno">취소</button></div>`:""}<p id="cp" role="status" style="margin-top:10px"></p>
   ${app?"":`<h2 style="margin-top:24px">앱처럼 쓰기</h2>${inst?`<div class="act"><button id="inst" class="yes" data-a="inst">홈 화면에 설치</button></div>`:`<p class="soft">${ios?"Safari의 공유 버튼에서 홈 화면에 추가를 누르세요.":"브라우저 메뉴에서 홈 화면에 추가 또는 앱 설치를 누르세요."} 설치하면 인터넷이 없어도 열려요.</p>`}`}
   <h2 style="margin-top:28px">처음부터 다시</h2><div class="act">${S.ask==="all"?`<button id="wipey" data-a="wipe" style="background:var(--red);color:#121214">기록과 루틴 모두 지우기</button><button data-a="askno">취소</button>`:`<button id="wipe" class="bad" data-a="ask" data-k="all" style="padding-left:0">모든 데이터 지우기</button>`}</div></section></div>`}
-function render(){const f=document.activeElement?.id;head();({today:vToday,calendar:vCal,progress:vProg,routine:vRoutine})[S.v]();net();
+function render(){const f=document.activeElement?.id;head();(S.pick?vStart:{today:vToday,calendar:vCal,progress:vProg,routine:vRoutine}[S.v])();net();
   document.querySelector("#tabs .in").innerHTML=VIEWS.map(([k,n,d])=>`<a id="tab-${k}" href="#${k}"${k===S.v?' aria-current="page"':""}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>${n}</a>`).join("");
   if(f&&$(f)&&document.activeElement!==$(f))$(f).focus({preventScroll:true})}
 
@@ -248,7 +251,9 @@ function setVal(k,i,f,v){edit(k,a=>{const s=a[i];s[f]=f==="r"?Math.round(num(v,s
 function redo(b){const k=b.dataset.k;$("ex-"+k).outerHTML=exHtml(exOf(k));patch(k);head();$(b.id)?.focus({preventScroll:true})}
 const bump=(b,s)=>{const{k,i,f}=b.dataset;setVal(k,+i,f,num(sets(exOf(k))[i][f])+s*(f==="w"?D.step:1))};
 const ACT={
-  tpl(b){const t=TPL[+b.dataset.n],key={};for(const k in D.ex)key[D.ex[k].name]=k;D.days=t?t.days.map(([name,wds,l])=>({id:uid("d"),name,wds:[...wds],items:l.map(x=>{const[n,s,lo,hi,rest,w]=x.split("|"),k=key[n]??=uid("e");D.ex[k]??={name:n,bw:!!w};return{k,n:+s,lo:+lo,hi:+hi,rest:+rest}})})):[{id:uid("d"),name:"운동 1",wds:[],items:[]}];
+  bk(){memo();if(S.ed)S.ed=null;else if(S.pick)S.pick=false;else if(S.v==="today"&&S.date!==today()){setToday();S.v="calendar"}else if(S.v!=="today"){S.v="today";S.del=S.ask="";if(!dayOf(S.day)&&!cur())setToday()}else S.pick=true;location.hash=S.v;render();scrollTo(0,0)},
+  pick(){S.pick=true;S.ed=null;render();scrollTo(0,0)},
+  tpl(b){S.pick=false;const t=TPL[+b.dataset.n],key={};for(const k in D.ex)key[D.ex[k].name]=k;D.days=t?t.days.map(([name,wds,l])=>({id:uid("d"),name,wds:[...wds],items:l.map(x=>{const[n,s,lo,hi,rest,w]=x.split("|"),k=key[n]??=uid("e");D.ex[k]??={name:n,bw:!!w};return{k,n:+s,lo:+lo,hi:+hi,rest:+rest}})})):[{id:uid("d"),name:"운동 1",wds:[],items:[]}];
     save();try{navigator.storage?.persist?.()}catch{}setToday();S.open=t?"":D.days[0].id;S.v=t?"today":"routine";location.hash=S.v;render();scrollTo(0,0)},
   day(b){memo();S.ed=null;S.day=b.dataset.k;S.auto=false;render()},back(){memo();setToday();render();scrollTo(0,0)},goadd(){S.v="routine";S.ed={day:S.day,k:"",name:"",n:3,lo:8,hi:12,rest:90,bw:false};location.hash="routine";render();$("e-name").focus()},
   inc(b){bump(b,1)},dec(b){bump(b,-1)},
@@ -271,7 +276,7 @@ const ACT={
   imp(){$("imp").click()},impyes(){D=pend;pend=null;S.ed=null;save();setToday();render();say("백업을 불러왔어요.")},impno(){pend=null;render()},
   async copy(){const r=[["날짜","운동","종목","세트","무게(kg)","횟수"]];for(const l of logs())for(const k in l.ex)did(l.ex[k]).forEach((s,i)=>r.push([l.date,l.name,nm(k),i+1,s.w,s.r].map(x=>/^[=+\-@]/.test(x)?"'"+x:x)));try{await navigator.clipboard.writeText(r.map(x=>x.join("\t")).join("\n"));say(r.length-1+"세트를 복사했어요. 엑셀이나 구글 시트에 붙여넣으세요.")}catch{say("복사하지 못했어요. 다시 눌러 주세요.")}},
   async inst(){const p=inst;inst=null;await p.prompt();render()}};
-addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&!b.disabled)ACT[b.dataset.a](b)});
+addEventListener("click",e=>{if(S.pick&&e.target.closest("#tabs a")){S.pick=false;render()}const b=e.target.closest("[data-a]");if(b&&!b.disabled)ACT[b.dataset.a](b)});
 addEventListener("submit",e=>{e.preventDefault();if(e.target.id==="edf"&&S.ed)saveEd()});
 addEventListener("focusin",e=>{if(e.target.matches(".st input"))e.target.select()});
 addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches(".st input"))e.target.blur()});
@@ -281,7 +286,7 @@ addEventListener("change",async e=>{const t=e.target;if(t.id==="exsel"){S.ex=t.v
   else if(t.id==="imp"&&t.files[0]){let r=null;try{r=clean(JSON.parse(await t.files[0].text()))}catch{}t.value="";if(!r)return say("운동 기록 백업 파일이 아니에요.");if(!D.days.length&&!Object.keys(D.logs).length){pend=r;ACT.impyes()}else{pend=r;render();$("impy")?.focus()}}
   else if(t.dataset.f){t.dataset.ok=1;setVal(t.dataset.k,+t.dataset.i,t.dataset.f,t.value)}});
 const route=()=>{const h=location.hash.slice(1);return VIEWS.some(v=>v[0]===h)?h:"today"};
-addEventListener("hashchange",()=>{const v=route();if(v===S.v)return;memo();S.v=v;S.del=S.ask="";S.ed=null;if(v==="today"&&!dayOf(S.day)&&!cur())setToday();render();scrollTo(0,0)});
+addEventListener("hashchange",()=>{const v=route();if(v===S.v)return;memo();S.pick=false;S.v=v;S.del=S.ask="";S.ed=null;if(v==="today"&&!dayOf(S.day)&&!cur())setToday();render();scrollTo(0,0)});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)memo();else if(S.auto&&S.date!==today()&&Date.now()-touch>108e5){setToday();render()}});
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();inst=e;if(S.v==="routine")later()});
 D=read();setToday();S.v=route();render();
