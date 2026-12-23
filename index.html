@@ -106,12 +106,12 @@ select,input.f{width:100%;height:48px;padding:0 12px}
 <div id="tm" hidden><div class="in"><span id="tl">휴식</span><b id="tt" role="timer">0:00</b><button id="tplus" data-a="tplus">+30초</button><button id="toff" data-a="toff">끄기</button></div></div>
 <nav id="tabs" aria-label="화면"><div class="in"></div></nav>
 <script>{
-// 고를 수 있는 기본 루틴. 종목: "이름|세트|최소|최대|휴식 초|맨몸"
+// 고를 수 있는 기본 루틴. 종목: "세트|최소|최대|휴식 초". 이름은 모두 "운동"으로 시작하고 쓰는 사람이 바꾼다
 const TPL=[
-{n:"주 2일 전신",d:"운동을 막 시작했거나 시간이 적을 때",days:[["전신 A",[1],["스쿼트|3|8|10|120","벤치프레스|3|8|10|120","랫풀다운|3|10|12|90","덤벨 숄더프레스|3|10|12|90","크런치|3|12|15|60|1"]],["전신 B",[4],["데드리프트|3|5|8|150","인클라인 덤벨프레스|3|8|12|90","시티드 케이블로우|3|10|12|90","레그프레스|3|10|12|120","사이드 레터럴 레이즈|3|12|15|60"]]]},
-{n:"주 3일 밀기·당기기·하체",d:"부위를 나눠서 집중하고 싶을 때",days:[["밀기",[1],["벤치프레스|4|6|10|120","덤벨 숄더프레스|3|8|12|90","인클라인 덤벨프레스|3|8|12|90","사이드 레터럴 레이즈|3|12|15|60","케이블 푸시다운|3|10|15|60"]],["당기기",[3],["바벨로우|4|6|10|120","랫풀다운|3|8|12|90","시티드 케이블로우|3|10|12|90","페이스풀|3|12|15|60","바벨 컬|3|10|12|60"]],["하체",[5],["스쿼트|4|6|10|150","루마니안 데드리프트|3|8|10|120","레그프레스|3|10|12|120","레그컬|3|10|15|60","카프레이즈|3|12|15|60"]]]},
-{n:"주 4일 상체·하체",d:"상체와 하체를 두 번씩 할 때",days:[["상체 1",[1],["벤치프레스|4|6|8|120","바벨로우|4|6|8|120","덤벨 숄더프레스|3|8|12|90","랫풀다운|3|8|12|90","바벨 컬|3|10|12|60"]],["하체 1",[2],["스쿼트|4|6|8|150","루마니안 데드리프트|3|8|10|120","레그 익스텐션|3|12|15|60","카프레이즈|3|12|15|60"]],["상체 2",[4],["인클라인 덤벨프레스|3|8|12|90","풀업|3|5|10|120|1","사이드 레터럴 레이즈|3|12|15|60","시티드 케이블로우|3|10|12|90","케이블 푸시다운|3|10|15|60"]],["하체 2",[5],["데드리프트|3|5|6|180","레그프레스|3|10|12|120","레그컬|3|10|15|60","행잉 레그레이즈|3|10|15|60|1"]]]}];
-const MORE=["딥스","푸시업","친업","체스트프레스 머신","케이블 크로스오버","덤벨 로우","티바로우","오버헤드프레스","리어 델트 플라이","덤벨 컬","해머 컬","오버헤드 익스텐션","핵스쿼트","런지","불가리안 스플릿 스쿼트","힙쓰러스트","이너타이","아웃타이","케이블 크런치","플랭크"];
+{n:"주 2일 전신",d:"운동을 막 시작했거나 시간이 적을 때",days:[["전신 A",[1],["3|8|10|120","3|8|10|120","3|10|12|90","3|10|12|90","3|12|15|60"]],["전신 B",[4],["3|5|8|150","3|8|12|90","3|10|12|90","3|10|12|120","3|12|15|60"]]]},
+{n:"주 3일 밀기·당기기·하체",d:"부위를 나눠서 집중하고 싶을 때",days:[["밀기",[1],["4|6|10|120","3|8|12|90","3|8|12|90","3|12|15|60","3|10|15|60"]],["당기기",[3],["4|6|10|120","3|8|12|90","3|10|12|90","3|12|15|60","3|10|12|60"]],["하체",[5],["4|6|10|150","3|8|10|120","3|10|12|120","3|10|15|60","3|12|15|60"]]]},
+{n:"주 4일 상체·하체",d:"상체와 하체를 두 번씩 할 때",days:[["상체 1",[1],["4|6|8|120","4|6|8|120","3|8|12|90","3|8|12|90","3|10|12|60"]],["하체 1",[2],["4|6|8|150","3|8|10|120","3|12|15|60","3|12|15|60"]],["상체 2",[4],["3|8|12|90","3|5|10|120","3|12|15|60","3|10|12|90","3|10|15|60"]],["하체 2",[5],["3|5|6|180","3|10|12|120","3|10|15|60","3|10|15|60"]]]}];
+const ANY="운동",MORE=["스쿼트","벤치프레스","랫풀다운","덤벨 숄더프레스","크런치","데드리프트","인클라인 덤벨프레스","시티드 케이블로우","레그프레스","사이드 레터럴 레이즈","케이블 푸시다운","바벨로우","페이스풀","바벨 컬","루마니안 데드리프트","레그컬","카프레이즈","레그 익스텐션","풀업","행잉 레그레이즈","딥스","푸시업","친업","체스트프레스 머신","케이블 크로스오버","덤벨 로우","티바로우","오버헤드프레스","리어 델트 플라이","덤벨 컬","해머 컬","오버헤드 익스텐션","핵스쿼트","런지","불가리안 스플릿 스쿼트","힙쓰러스트","이너타이","아웃타이","케이블 크런치","플랭크"];
 const WD="일월화수목금토",ORD=[1,2,3,4,5,6,0],$=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt()+";");
 const num=(v,d=0)=>{const n=parseFloat(String(v).replace(",","."));return isFinite(n)?Math.min(999,Math.max(0,Math.round(n*100)/100)):d},int=(v,a,b,d)=>{const n=Math.round(parseFloat(v));return isFinite(n)?Math.min(b,Math.max(a,n)):d};
 const p2=n=>String(n).padStart(2,"0"),clone=o=>JSON.parse(JSON.stringify(o)),txt=(s,n)=>String(s??"").replace(/\s+/g," ").trim().slice(0,n);
@@ -140,7 +140,7 @@ let wait=0;function later(){const a=document.activeElement;if(a&&/INPUT|TEXTAREA
 addEventListener("focusout",()=>wait&&setTimeout(later,350));
 
 // ---------- 계산
-const nm=k=>D.ex[k]?.name||"지운 운동",dayOf=id=>D.days.find(d=>d.id===id),byWd=w=>D.days.find(d=>d.wds.includes(w));
+const nm=k=>D.ex[k]?.name||"지운 운동",at=k=>{if(nm(k)!==ANY)return nm(k);for(const d of D.days){const i=d.items.findIndex(e=>e.k===k);if(i>=0)return`${ANY} (${d.name} ${i+1}번째)`}return ANY+" (이전 루틴)"},dayOf=id=>D.days.find(d=>d.id===id),byWd=w=>D.days.find(d=>d.wds.includes(w));
 const logs=()=>Object.entries(D.logs).map(([id,l])=>({id,...l})).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0),did=x=>(x?.sets||[]).filter(s=>s.d),any=l=>Object.values(l.ex).some(x=>did(x).length);
 const hist=(k,before)=>logs().filter(l=>(!before||l.date<before)&&did(l.ex[k]).length).map(l=>({date:l.date,sets:did(l.ex[k])})),last=(k,b)=>hist(k,b).pop();
 const best=(k,b)=>{const h=hist(k,b);return h.length?Math.max(...h.flatMap(x=>x.sets.map(s=>s.w))):null};
@@ -166,18 +166,22 @@ function step(k,i,f,v,name,unit){const a=`data-k="${k}" data-i="${i}" data-f="${
 const field=(id,k,l,v,x="")=>`<label class="lab" for="${id}">${l}<input id="${id}" class="f" data-e="${k}" autocomplete="off" value="${esc(v)}" ${x}></label>`;
 // 종목 추가·수정 양식. 오늘 탭과 루틴 탭이 같이 쓴다
 function form(){const d=S.ed,n='inputmode="numeric"',o=d.k?D.days.filter(x=>x.id!==d.day&&x.items.some(y=>y.k===d.k)).map(x=>x.name):[];
-  return`<form id="edf">${field("e-name","name","운동 이름",d.name,'maxlength="40" list="names" placeholder="예: 벤치프레스"')}<datalist id="names">${[...new Set([...Object.values(D.ex).map(e=>e.name),...TPL.flatMap(t=>t.days.flatMap(y=>y[2].map(z=>z.split("|")[0]))),...MORE])].map(x=>`<option value="${esc(x)}">`).join("")}</datalist>
+  return`<form id="edf">${field("e-name","name","운동 이름",d.name,'maxlength="40" list="names" placeholder="운동"')}<datalist id="names">${[...new Set([...Object.values(D.ex).map(e=>e.name),...MORE])].filter(x=>x!==ANY).map(x=>`<option value="${esc(x)}">`).join("")}</datalist>
   <div class="g3">${field("e-n","n","세트",d.n,n)}${field("e-lo","lo","최소 횟수",d.lo,n)}${field("e-hi","hi","최대 횟수",d.hi,n)}</div><div style="margin-top:12px">${field("e-rest","rest","세트 사이 휴식 (초)",d.rest,n)}</div>
   <label class="chk" for="e-bw"><input type="checkbox" id="e-bw" data-e="bw"${d.bw?" checked":""}><span>맨몸 운동<br><span class="sm soft">풀업, 딥스처럼 추가 중량만 적을 때</span></span></label>
   ${o.length?`<p class="sm soft">이름을 고치면 ${esc(o.join(", "))}에도 적용돼요.</p>`:""}<p id="e-err" class="sm" role="alert" style="color:var(--red)"></p>
   <div class="act" style="margin-top:8px"><button class="yes" id="e-ok">${d.k?"저장":"추가"}</button><button type="button" id="e-no" data-a="edno">취소</button>${d.k?`<button type="button" id="e-del" class="bad" data-a="exdel">루틴에서 빼기</button>`:""}</div></form>`}
 function saveEd(){const d=S.ed,day=dayOf(d.day),err=m=>{$("e-err").textContent=m};if(!day){S.ed=null;return render()}
-  const name=txt(d.name,40),n=+d.n,lo=+d.lo,hi=+d.hi,rest=+d.rest,ok=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
-  if(!name)return err("운동 이름을 입력해 주세요.");if(!ok(n,1,12))return err("세트는 1~12로 입력해 주세요.");if(!ok(lo,1,100)||!ok(hi,lo,100))return err("횟수는 1~100 사이로, 최대는 최소 이상으로 입력해 주세요.");if(d.rest===""||!ok(rest,0,900))return err("휴식은 0~900초로 입력해 주세요.");
-  const same=Object.keys(D.ex).find(k=>D.ex[k].name===name&&k!==d.k);let k=d.k;
-  if(k){if(same)return err("같은 이름의 운동이 이미 있어요. 다른 운동으로 바꾸려면 이 운동을 빼고 새로 추가해 주세요.")}
+  const name=txt(d.name,40)||ANY,n=+d.n,lo=+d.lo,hi=+d.hi,rest=+d.rest,ok=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
+  if(!ok(n,1,12))return err("세트는 1~12로 입력해 주세요.");if(!ok(lo,1,100)||!ok(hi,lo,100))return err("횟수는 1~100 사이로, 최대는 최소 이상으로 입력해 주세요.");if(d.rest===""||!ok(rest,0,900))return err("휴식은 0~900초로 입력해 주세요.");
+  const same=name===ANY?"":Object.keys(D.ex).find(k=>D.ex[k].name===name&&k!==d.k);let k=d.k,i=k?day.items.findIndex(e=>e.k===k):-1;
+  if(k&&same&&nm(k)===ANY){if(day.items.some(e=>e.k===same))return err("이 날에 이미 있는 운동이에요.");
+    // 이름 없던 종목에 이미 쓰는 이름을 붙이면 두 기록을 하나로 잇는다
+    for(const l of Object.values(D.logs))if(l.ex[k]&&!did(l.ex[same]).length){l.ex[same]=l.ex[k];delete l.ex[k]}
+    if(!Object.values(D.logs).some(l=>l.ex[k])&&!D.days.some(x=>x!==day&&x.items.some(e=>e.k===k)))delete D.ex[k];k=same}
+  else if(k){if(same)return err("같은 이름의 운동이 이미 있어요. 다른 운동으로 바꾸려면 이 운동을 빼고 새로 추가해 주세요.")}
   else{k=same||uid("e");if(day.items.some(e=>e.k===k))return err("이 날에 이미 있는 운동이에요.");if(day.items.length>=30)return err("하루에 30개까지 넣을 수 있어요.")}
-  D.ex[k]={name,bw:!!d.bw};const it={k,n,lo,hi,rest},i=day.items.findIndex(e=>e.k===k);i<0?day.items.push(it):day.items[i]=it;
+  D.ex[k]={name,bw:!!d.bw};const it={k,n,lo,hi,rest};i<0?day.items.push(it):day.items[i]=it;
   const l=D.logs[today()+"_"+day.id],old=l?.ex[k]?.sets;if(old&&i>=0){const a=old.filter(s=>s.d),w=old.at(-1).w;l.ex[k]={sets:[...a,...fresh(it,today()).slice(a.length).map(s=>({...s,w}))]}}
   S.ed=null;save();render();($("ed-"+k)||$("add-"+day.id))?.focus({preventScroll:true})}
 function exHtml(e){const k=e.k,a=sets(e),l=last(k,S.date),up=e.x?null:raise(e,S.date),n=esc(nm(k));
@@ -206,12 +210,12 @@ function vCal(){const[y,m]=S.mon.split("-").map(Number),f=dn(S.mon+"-01"),len=ne
   for(const l of logs())if(any(l)||l.memo)(by[l.date]??=[]).push(l);
   const cells=Array.from({length:len},(_,i)=>{const s=ds(f+i),l=by[s],pl=s>=t&&byWd(wd(f+i));return`<button id="c${s}" data-a="sel" data-d="${s}" class="${l?"log":""} ${s===t?"now":""}" aria-pressed="${s===S.sel}" aria-label="${kdw(s)}${l?", "+esc(l.map(nmL).join(", "))+" 완료":pl?", "+esc(pl.name)+" 예정":""}"${i?"":` style="grid-column:${(wd(f)+6)%7+1}"`}>${i+1}<small>${l?esc([...nmL(l[0]).replace(/ /g,"")].slice(0,3).join("")):pl?esc([...pl.name.replace(/ /g,"")].slice(0,3).join("")):""}</small></button>`}).join("");
   const l=by[S.sel],pl=byWd(wd(dn(S.sel)));let det=`<h2>${kdw(S.sel)}</h2>`;
-  if(l)det+=l.map(x=>`<p class="soft">${esc(nmL(x))} · ${Object.values(x.ex).flatMap(did).length}세트 완료</p><div class="rows">${Object.keys(x.ex).filter(k=>did(x.ex[k]).length).map(k=>`<div><span>${esc(nm(k))}</span><b>${brief(did(x.ex[k]),k)}</b></div>`).join("")}</div>${x.memo?`<p style="margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(x.memo)}</p>`:""}<div class="act"><button id="op-${x.day}" data-a="open" data-k="${x.day}">수정하기</button>${S.del===x.id?`<button id="dy-${x.day}" data-a="delyes" data-id="${x.id}" style="background:var(--red);color:#121214">정말 삭제</button><button data-a="delno">취소</button>`:`<button id="dl-${x.day}" class="bad" data-a="del" data-id="${x.id}">기록 삭제</button>`}</div>`).join("<br>");
+  if(l)det+=l.map(x=>`<p class="soft">${esc(nmL(x))} · ${Object.values(x.ex).flatMap(did).length}세트 완료</p><div class="rows">${Object.keys(x.ex).filter(k=>did(x.ex[k]).length).map(k=>`<div><span>${esc(at(k))}</span><b>${brief(did(x.ex[k]),k)}</b></div>`).join("")}</div>${x.memo?`<p style="margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(x.memo)}</p>`:""}<div class="act"><button id="op-${x.day}" data-a="open" data-k="${x.day}">수정하기</button>${S.del===x.id?`<button id="dy-${x.day}" data-a="delyes" data-id="${x.id}" style="background:var(--red);color:#121214">정말 삭제</button><button data-a="delno">취소</button>`:`<button id="dl-${x.day}" class="bad" data-a="del" data-id="${x.id}">기록 삭제</button>`}</div>`).join("<br>");
   else if(S.sel<=t)det+=`<p class="soft">이 날은 기록이 없어요.</p>${D.days.length?`<div class="act"><button id="addlog" class="yes" data-a="open" data-k="${(pl||D.days[0]).id}">기록 추가하기</button></div>`:""}`;
   else det+=pl?`<p class="soft">${esc(pl.name)} 예정</p><div class="rows">${pl.items.map(e=>`<div><span>${esc(nm(e.k))}</span><b>${aim(e)}</b></div>`).join("")}</div>`:`<p class="soft">쉬는 날이에요.</p>`;
   $("main").innerHTML=`<div class="two"><section><div class="mh"><button id="pm" data-a="mon" data-n="-1" aria-label="이전 달">‹</button><h2>${y}년 ${m}월</h2><button id="nm" data-a="mon" data-n="1" aria-label="다음 달">›</button></div><div class="cal">${ORD.map(x=>`<span>${WD[x]}</span>`).join("")}${cells}</div><p class="sm soft" style="margin-top:12px">노란 칸은 운동한 날, 글자만 있는 칸은 예정된 날이에요.</p></section><section id="det">${det}</section></div>`}
 let pts=[];
-function vProg(){const has=new Set(logs().flatMap(l=>Object.keys(l.ex).filter(k=>did(l.ex[k]).length))),seen=new Set(),o=k=>{seen.add(k);return`<option value="${k}"${k===S.ex?" selected":""}>${esc(nm(k))}</option>`};
+function vProg(){const has=new Set(logs().flatMap(l=>Object.keys(l.ex).filter(k=>did(l.ex[k]).length))),seen=new Set(),o=k=>{seen.add(k);return`<option value="${k}"${k===S.ex?" selected":""}>${esc(at(k))}</option>`};
   const keys=[...new Set(D.days.flatMap(d=>d.items.map(e=>e.k)))],all=[...keys,...has];if(!all.includes(S.ex))S.ex=keys.find(k=>has.has(k))||[...has][0]||keys[0]||"";
   if(!all.length){pts=[];$("main").innerHTML=`<div class="empty"><h2>아직 기록이 없어요</h2><p class="soft">오늘 탭에서 루틴을 고르고 첫 세트를 체크해 보세요.</p></div>`;return}
   const opt=D.days.map(d=>{const h=d.items.filter(e=>!seen.has(e.k)).map(e=>o(e.k)).join("");return h&&`<optgroup label="${esc(d.name)}">${h}</optgroup>`}).join(""),old=[...has].filter(k=>!seen.has(k)).map(o).join(""),k=S.ex,h=hist(k),mx=(x,f)=>Math.max(...x.sets.map(s=>s[f])),reps=h.length&&h.every(x=>!mx(x,"w")),f=reps?"r":"w",u=reps?"회":"kg";
@@ -253,7 +257,8 @@ const bump=(b,s)=>{const{k,i,f}=b.dataset;setVal(k,+i,f,num(sets(exOf(k))[i][f])
 const ACT={
   bk(){memo();if(S.ed)S.ed=null;else if(S.pick)S.pick=false;else if(S.v==="today"&&S.date!==today()){setToday();S.v="calendar"}else if(S.v!=="today"){S.v="today";S.del=S.ask="";if(!dayOf(S.day)&&!cur())setToday()}else S.pick=true;location.hash=S.v;render();scrollTo(0,0)},
   pick(){S.pick=true;S.ed=null;render();scrollTo(0,0)},
-  tpl(b){S.pick=false;const t=TPL[+b.dataset.n],key={};for(const k in D.ex)key[D.ex[k].name]=k;D.days=t?t.days.map(([name,wds,l])=>({id:uid("d"),name,wds:[...wds],items:l.map(x=>{const[n,s,lo,hi,rest,w]=x.split("|"),k=key[n]??=uid("e");D.ex[k]??={name:n,bw:!!w};return{k,n:+s,lo:+lo,hi:+hi,rest:+rest}})})):[{id:uid("d"),name:"운동 1",wds:[],items:[]}];
+  tpl(b){S.pick=false;const t=TPL[+b.dataset.n];D.days=t?t.days.map(([name,wds,l])=>({id:uid("d"),name,wds:[...wds],items:l.map(x=>{const[s,lo,hi,rest]=x.split("|"),k=uid("e");D.ex[k]={name:ANY,bw:false};return{k,n:+s,lo:+lo,hi:+hi,rest:+rest}})})):[{id:uid("d"),name:"운동 1",wds:[],items:[]}];
+    const used=new Set([...D.days.flatMap(d=>d.items.map(e=>e.k)),...Object.values(D.logs).flatMap(l=>Object.keys(l.ex))]);for(const k in D.ex)if(!used.has(k))delete D.ex[k];
     save();try{navigator.storage?.persist?.()}catch{}setToday();S.open=t?"":D.days[0].id;S.v=t?"today":"routine";location.hash=S.v;render();scrollTo(0,0)},
   day(b){memo();S.ed=null;S.day=b.dataset.k;S.auto=false;render()},back(){memo();setToday();render();scrollTo(0,0)},goadd(){S.v="routine";S.ed={day:S.day,k:"",name:"",n:3,lo:8,hi:12,rest:90,bw:false};location.hash="routine";render();$("e-name").focus()},
   inc(b){bump(b,1)},dec(b){bump(b,-1)},
@@ -274,11 +279,11 @@ const ACT={
   set(b){D[b.dataset.k]=JSON.parse(b.dataset.v);save();render()},
   exp(){D.backup=today();save();const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:"application/json"}));a.download="운동기록-"+today()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);render();say("백업 파일을 내려받았어요. 다운로드 폴더를 확인해 주세요.")},
   imp(){$("imp").click()},impyes(){D=pend;pend=null;S.ed=null;save();setToday();render();say("백업을 불러왔어요.")},impno(){pend=null;render()},
-  async copy(){const r=[["날짜","운동","종목","세트","무게(kg)","횟수"]];for(const l of logs())for(const k in l.ex)did(l.ex[k]).forEach((s,i)=>r.push([l.date,l.name,nm(k),i+1,s.w,s.r].map(x=>/^[=+\-@]/.test(x)?"'"+x:x)));try{await navigator.clipboard.writeText(r.map(x=>x.join("\t")).join("\n"));say(r.length-1+"세트를 복사했어요. 엑셀이나 구글 시트에 붙여넣으세요.")}catch{say("복사하지 못했어요. 다시 눌러 주세요.")}},
+  async copy(){const r=[["날짜","운동","종목","세트","무게(kg)","횟수"]];for(const l of logs())for(const k in l.ex)did(l.ex[k]).forEach((s,i)=>r.push([l.date,l.name,at(k),i+1,s.w,s.r].map(x=>/^[=+\-@]/.test(x)?"'"+x:x)));try{await navigator.clipboard.writeText(r.map(x=>x.join("\t")).join("\n"));say(r.length-1+"세트를 복사했어요. 엑셀이나 구글 시트에 붙여넣으세요.")}catch{say("복사하지 못했어요. 다시 눌러 주세요.")}},
   async inst(){const p=inst;inst=null;await p.prompt();render()}};
 addEventListener("click",e=>{if(S.pick&&e.target.closest("#tabs a")){S.pick=false;render()}const b=e.target.closest("[data-a]");if(b&&!b.disabled)ACT[b.dataset.a](b)});
 addEventListener("submit",e=>{e.preventDefault();if(e.target.id==="edf"&&S.ed)saveEd()});
-addEventListener("focusin",e=>{if(e.target.matches(".st input"))e.target.select()});
+addEventListener("focusin",e=>{if(e.target.matches(".st input")||e.target.id==="e-name"&&e.target.value===ANY)e.target.select()});
 addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches(".st input"))e.target.blur()});
 let mt=0;function memo(){clearTimeout(mt);mt=0;const m=$("memo");if(!m||(cur()?.memo||"")===m.value)return;log().memo=m.value;save()}
 addEventListener("input",e=>{const f=e.target.dataset.e;if(f&&S.ed){S.ed[f]=f==="bw"?e.target.checked:e.target.value;$("e-err").textContent=""}if(e.target.id==="memo"){clearTimeout(mt);mt=setTimeout(memo,500)}});
