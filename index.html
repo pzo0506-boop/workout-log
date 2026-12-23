@@ -93,7 +93,7 @@ select,input.f{width:100%;height:48px;padding:0 12px}
 .rod span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-inline:6px}
 .rod b{max-width:100%;overflow:hidden;white-space:nowrap}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:18px 0 12px;text-align:center;max-width:460px}.week small{display:block;font-size:13px;font-weight:600;margin-bottom:4px}.week i{display:grid;place-items:center;width:100%;max-width:44px;aspect-ratio:1;margin:auto;border-radius:50%;box-shadow:inset 0 0 0 2px #0003}.week .pl i{box-shadow:inset 0 0 0 3px var(--on)}.week .ok i{background:var(--on);color:var(--y);box-shadow:none}.week .now small{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:3px}
-.card{display:block;width:100%;text-align:start;padding:18px;margin-top:12px;border-radius:14px;background:var(--bg2);line-height:1.45}.card b{font-size:18px;display:block}.card span{font-weight:400;color:var(--soft);font-size:15px}
+.card{display:block;width:100%;text-align:start;padding:18px;margin-top:12px;border-radius:14px;background:var(--bg2);line-height:1.45}.card b{font-size:18px;display:block}.card span{font-weight:400;color:var(--soft);font-size:15px}.card.on{background:var(--y);color:var(--on)}.card.on span{color:var(--on)}
 .it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .it .seg{flex-wrap:nowrap;gap:4px}.it button{padding:0;width:44px}.it .go{background:none;text-align:start;width:100%;font-weight:500;line-height:1.35;padding:4px 0}
 .wds{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}.wds button{padding:0}.wds [aria-pressed=true]{background:var(--y);color:var(--on)}
@@ -123,12 +123,15 @@ let seq=0;const uid=p=>p+Date.now().toString(36)+(seq++).toString(36);
 
 // ---------- 저장: 전부 이 기기의 브라우저 안에만 둔다
 const LS="workout-log-v1";let D,bad="";
-const blank=()=>({v:1,ex:{},days:[],logs:{},step:2.5,timer:true,backup:""});
+const blank=()=>({v:1,ex:{},days:[],cur:"",slots:{},logs:{},step:2.5,timer:true,backup:""});
 // 저장본과 백업 파일을 같은 규칙으로 읽는다. 모르는 값은 버린다
 function clean(o){const r=blank(),id=s=>/^[\w-]{1,40}$/.test(s)&&!["__proto__","constructor","prototype"].includes(s);if(!o||typeof o!=="object"||!Array.isArray(o.days))return null;
   for(const[k,e]of Object.entries(o.ex||{}))if(id(k)&&txt(e?.name,40))r.ex[k]={name:txt(e.name,40),bw:!!e.bw};
-  for(const d of o.days.slice(0,7))if(d&&id(d.id)&&!r.days.some(x=>x.id===d.id)){const it=[];for(const x of(Array.isArray(d.items)?d.items:[]).slice(0,30))if(x&&Object.hasOwn(r.ex,x.k)&&!it.some(y=>y.k===x.k)){const lo=int(x.lo,1,100,8);it.push({k:x.k,n:int(x.n,1,12,3),lo,hi:Math.max(lo,int(x.hi,1,100,lo)),rest:int(x.rest,0,900,90)})}
-    r.days.push({id:d.id,name:txt(d.name,20)||"운동",wds:[...new Set(Array.isArray(d.wds)?d.wds:[])].filter(w=>ORD.includes(w)),items:it})}
+  // 루틴마다 고친 내용을 slots에 따로 둔다. 지금 쓰는 루틴은 days, 그 번호는 cur
+  const week=src=>{const out=[];for(const d of(Array.isArray(src)?src:[]).slice(0,7))if(d&&id(d.id)&&!out.some(x=>x.id===d.id)){const it=[];for(const x of(Array.isArray(d.items)?d.items:[]).slice(0,30))if(x&&Object.hasOwn(r.ex,x.k)&&!it.some(y=>y.k===x.k)){const lo=int(x.lo,1,100,8);it.push({k:x.k,n:int(x.n,1,12,3),lo,hi:Math.max(lo,int(x.hi,1,100,lo)),rest:int(x.rest,0,900,90)})}
+    out.push({id:d.id,name:txt(d.name,20)||"운동",wds:[...new Set(Array.isArray(d.wds)?d.wds:[])].filter(w=>ORD.includes(w)),items:it})}return out};
+  r.days=week(o.days);for(const k of["0","1","2","x"])if(o.slots?.[k]){const w=week(o.slots[k]);if(w.length)r.slots[k]=w}
+  r.cur=["0","1","2","x"].includes(o.cur)?o.cur:r.days.length?String(TPL.findIndex(t=>t.days.map(d=>d[0]).join()===r.days.map(d=>d.name).join())).replace("-1","x"):"";
   for(const l of Object.values(o.logs||{}))if(l&&/^\d{4}-\d\d-\d\d$/.test(l.date)&&ds(dn(l.date))===l.date&&id(l.day)){const ex={};for(const[k,x]of Object.entries(l.ex||{}))if(Object.hasOwn(r.ex,k)&&Array.isArray(x?.sets))ex[k]={sets:x.sets.slice(0,30).map(s=>({w:num(s?.w),r:Math.round(num(s?.r)),d:!!s?.d}))};
     r.logs[l.date+"_"+l.day]={date:l.date,day:l.day,name:txt(l.name,20)||"운동",ex,memo:String(l.memo||"").slice(0,1000)}}
   if([1,2.5,5,10].includes(o.step))r.step=o.step;r.timer=o.timer!==false;if(/^\d{4}-\d\d-\d\d$/.test(o.backup))r.backup=o.backup;return r}
@@ -179,7 +182,7 @@ function saveEd(){const d=S.ed,day=dayOf(d.day),err=m=>{$("e-err").textContent=m
   if(k&&same&&nm(k)===ANY){if(day.items.some(e=>e.k===same))return err("이 날에 이미 있는 운동이에요.");
     // 이름 없던 종목에 이미 쓰는 이름을 붙이면 두 기록을 하나로 잇는다
     for(const l of Object.values(D.logs))if(l.ex[k]&&!did(l.ex[same]).length){l.ex[same]=l.ex[k];delete l.ex[k]}
-    if(!Object.values(D.logs).some(l=>l.ex[k])&&!D.days.some(x=>x!==day&&x.items.some(e=>e.k===k)))delete D.ex[k];k=same}
+    if(!Object.values(D.logs).some(l=>l.ex[k])&&![D.days,...Object.values(D.slots)].flat().some(x=>x!==day&&x.items.some(e=>e.k===k)))delete D.ex[k];k=same}
   else if(k){if(same)return err("같은 이름의 운동이 이미 있어요. 다른 운동으로 바꾸려면 이 운동을 빼고 새로 추가해 주세요.")}
   else{k=same||uid("e");if(day.items.some(e=>e.k===k))return err("이 날에 이미 있는 운동이에요.");if(day.items.length>=30)return err("하루에 30개까지 넣을 수 있어요.")}
   D.ex[k]={name,bw:!!d.bw};const it={k,n,lo,hi,rest};i<0?day.items.push(it):day.items[i]=it;
@@ -197,7 +200,7 @@ function patch(k){const a=sets(exOf(k)),box=$("ex-"+k),b=best(k,S.date);if(!box)
 const lab=d=>d.wds.length?ORD.filter(w=>d.wds.includes(w)).map(w=>WD[w]).join(""):D.days.indexOf(d)+1;
 function head(){draw();if(canBack())$("hd").insertAdjacentHTML("afterbegin",'<button id="bk" data-a="bk">‹ 뒤로</button>')}
 const canBack=()=>D.days.length?S.ed||S.pick||S.v!=="home":S.v!=="home";
-function draw(){const h=$("hd");if(S.v==="home"&&!S.pick&&D.days.length)return drawHome(h);if(S.pick||!D.days.length&&S.v!=="calendar"&&S.v!=="progress"){h.innerHTML=`<p>${S.pick?"지난 기록은 그대로 남아요":"로그인 없이, 기록은 내 기기에만"}</p><h1>${S.pick?"루틴 고르기":"운동 기록"}</h1>`;return}
+function draw(){const h=$("hd");if(S.v==="home"&&!S.pick&&D.days.length)return drawHome(h);if(S.pick||!D.days.length&&S.v!=="calendar"&&S.v!=="progress"){h.innerHTML=`<p>${S.pick?"루틴을 고르면 바로 시작해요":"로그인 없이, 기록은 내 기기에만"}</p><h1>${S.pick?"루틴 고르기":"운동 기록"}</h1>`;return}
   if(S.v!=="today"){const l=logs().filter(any),t=dn(today()),m=t-(wd(t)+6)%7;h.innerHTML={calendar:`<p>이번 주 ${l.filter(x=>dn(x.date)>=m&&dn(x.date)<m+7).length}회 · 이번 달 ${l.filter(x=>x.date.startsWith(today().slice(0,7))).length}회</p><h1>지난 운동</h1>`,progress:`<p>날짜별 가장 무거운 세트</p><h1>무게 변화</h1>`,routine:`<p>운동 요일과 종목을 내 마음대로</p><h1>내 루틴</h1>`}[S.v];return}
   const d=dayOf(S.day),all=list().flatMap(sets),n=all.filter(s=>s.d).length;
   h.innerHTML=`<div class="top"><div><p>${S.date===today()?"오늘 ":""}${kdw(S.date)}</p><h1 style="overflow-wrap:anywhere">${esc(d?.name||cur()?.name||"운동")}</h1></div><p>${n&&n===all.length?"모두 끝! ":""}<span class="n">${n}/${all.length}</span> 세트</p></div>
@@ -209,9 +212,11 @@ function vHome(){if(!D.days.length)return vStart();const t=today(),nx=nextDay(t)
   <button id="go" class="yes" data-a="begin" data-k="${d.id}" style="width:100%;min-height:56px;font-size:18px;margin-top:18px">${now?n>=tot?"기록 보기":"이어서 하기":"운동 시작"}</button></section>
   <section>${D.days.length>1?`<h2>다른 운동 하기</h2><div class="act" style="margin-top:10px">${D.days.filter(x=>x!==d).map(x=>`<button id="g-${x.id}" data-a="begin" data-k="${x.id}">${esc(x.name)}</button>`).join("")}</div>`:""}
   ${rec.length?`<h2 style="margin-top:26px">최근 운동</h2><div class="rows">${rec.map(x=>`<div><span>${kdw(x.date)}</span><b>${esc(dayOf(x.day)?.name||x.name)} · ${Object.values(x.ex).flatMap(did).length}세트</b></div>`).join("")}</div>`:""}
-  <h2 style="margin-top:26px">루틴</h2><div class="act" style="margin-top:10px"><button id="hpick" data-a="pick">다른 루틴 고르기</button></div></section></div>`}
-function vStart(){$("main").innerHTML=`<div style="padding-top:22px;max-width:620px"><h2>어떤 루틴으로 시작할까요?</h2><p class="soft">${D.days.length?"고르면 지금 루틴이 새 루틴으로 바뀌어요.":"요일, 종목, 세트는 나중에 언제든 바꿀 수 있어요."}</p>${TPL.map((t,i)=>`<button class="card" id="t-${i}" data-a="tpl" data-n="${i}"><b>${t.n}</b><span>${t.d}. ${t.days.map(d=>d[0]).join(", ")}</span></button>`).join("")}<button class="card" id="t-x" data-a="tpl" data-n="-1"><b>직접 만들기</b><span>빈 루틴에서 종목을 하나씩 추가해요.</span></button>
-  <div class="act"><label for="imp"><span class="soft">쓰던 기록이 있나요?</span></label><button id="impb" data-a="imp">백업 파일 불러오기</button><input id="imp" class="file" type="file" accept=".json,application/json" tabindex="-1"><span id="cp" role="status"></span></div></div>`}
+  <h2 style="margin-top:26px">지금 루틴: ${esc(D.cur==="x"?"내가 만든 루틴":TPL[D.cur]?.n)}</h2><div class="act" style="margin-top:10px"><button id="hpick" data-a="pick">다른 루틴 고르기</button></div></section></div>`}
+const RT=[...TPL.map((t,i)=>[String(i),t.n,t.d]),["x","직접 만들기","빈 루틴에서 종목을 하나씩 추가해요"]];
+function vStart(){const has=D.days.length>0,n=logs().filter(l=>l.date===today()).flatMap(l=>Object.values(l.ex).flatMap(did)).length;
+  $("main").innerHTML=`<div style="padding-top:22px;max-width:620px"><h2>${has?"어떤 루틴으로 운동할까요?":"어떤 루틴으로 시작할까요?"}</h2><p class="soft">${has?"루틴마다 고친 내용이 따로 남아 있어요.":"요일, 종목, 세트는 나중에 언제든 바꿀 수 있어요."}</p>${RT.map(([k,name,d])=>{const on=has&&D.cur===k,w=on?D.days:D.slots[k];return`<button class="card${on?" on":""}" id="t-${k}" data-a="tpl" data-n="${k}"><b>${k==="x"&&w?"내가 만든 루틴":name}</b><span>${on?`지금 루틴${n?` · 오늘 ${n}세트 했어요`:""}. `:w?"":d+". "}${esc((w?w.map(x=>x.name):TPL[k]?.days.map(x=>x[0])||[]).join(", "))}</span></button>`}).join("")}
+  ${has?"":`<div class="act"><label for="imp"><span class="soft">쓰던 기록이 있나요?</span></label><button id="impb" data-a="imp">백업 파일 불러오기</button><input id="imp" class="file" type="file" accept=".json,application/json" tabindex="-1"><span id="cp" role="status"></span></div>`}</div>`}
 function vToday(){if(!D.days.length)return vStart();const t=today(),isT=S.date===t,l=list(),nx=nextDay(t);let note="";
   if(!isT)note=`${kdw(S.date)} 기록을 보고 있어요. <button id="back" data-a="back">오늘로 돌아가기</button>`;else if(nx.n!==null&&nx.n!==dn(t))note=`오늘은 쉬는 날이에요. 다음 운동은 ${kdw(ds(nx.n))}이에요. 지금 체크하면 오늘 날짜로 저장돼요.`;
   $("main").innerHTML=(note?`<p class="note">${note}</p>`:"")+(l.length?`<div class="groups">${l.map(exHtml).join("")}</div><div style="padding:20px 0"><label for="memo"><h3>메모</h3></label><textarea id="memo" maxlength="1000" placeholder="컨디션, 자세, 다음에 바꿀 점">${esc(cur()?.memo)}</textarea></div>`:`<div class="empty"><h2>아직 운동이 없어요</h2><p class="soft" style="margin:6px 0 16px">루틴 탭에서 이 날에 할 운동을 추가해 주세요.</p><button class="yes" id="goadd" data-a="goadd">운동 추가하기</button></div>`);l.forEach(e=>patch(e.k))}
@@ -264,20 +269,20 @@ function setVal(k,i,f,v){edit(k,a=>{const s=a[i];s[f]=f==="r"?Math.round(num(v,s
 function redo(b){const k=b.dataset.k;$("ex-"+k).outerHTML=exHtml(exOf(k));patch(k);head();$(b.id)?.focus({preventScroll:true})}
 const bump=(b,s)=>{const{k,i,f}=b.dataset;setVal(k,+i,f,num(sets(exOf(k))[i][f])+s*(f==="w"?D.step:1))};
 const ACT={
-  bk(){memo();if(S.ed)S.ed=null;else if(S.pick)S.pick=false;else{const old=S.v==="today"&&S.date!==today();S.del=S.ask="";setToday();S.v=old?"calendar":"home"}location.hash=S.v;render();scrollTo(0,0)},
-  begin(b){S.date=today();S.auto=false;S.day=b.dataset.k;S.v="today";location.hash="today";render();scrollTo(0,0)},
-  pick(){S.pick=true;S.ed=null;render();scrollTo(0,0)},
-  tpl(b){S.pick=false;const t=TPL[+b.dataset.n];D.days=t?t.days.map(([name,wds,l])=>({id:uid("d"),name,wds:[...wds],items:l.map(x=>{const[s,lo,hi,rest]=x.split("|"),k=uid("e");D.ex[k]={name:ANY,bw:false};return{k,n:+s,lo:+lo,hi:+hi,rest:+rest}})})):[{id:uid("d"),name:"운동 1",wds:[],items:[]}];
-    const used=new Set([...D.days.flatMap(d=>d.items.map(e=>e.k)),...Object.values(D.logs).flatMap(l=>Object.keys(l.ex))]);for(const k in D.ex)if(!used.has(k))delete D.ex[k];
-    save();try{navigator.storage?.persist?.()}catch{}setToday();S.open=t?"":D.days[0].id;S.v=t?"home":"routine";location.hash=S.v;render();scrollTo(0,0)},
-  day(b){memo();S.ed=null;S.day=b.dataset.k;S.auto=false;render()},back(){memo();setToday();render();scrollTo(0,0)},goadd(){S.v="routine";S.ed={day:S.day,k:"",name:"",n:3,lo:8,hi:12,rest:90,bw:false};location.hash="routine";render();$("e-name").focus()},
+  bk(){memo();if(S.ed)S.ed=null;else if(S.v==="today"&&!S.pick&&S.date!==today()){setToday();S.v="calendar"}else if(S.v==="today"&&!S.pick&&S.from==="pick")S.pick=true;else{S.pick=false;S.del=S.ask="";setToday();S.v="home"}location.hash=S.v;render();scrollTo(0,0)},
+  begin(b){S.from="home";S.date=today();S.auto=false;S.day=b.dataset.k;S.v="today";location.hash="today";render();scrollTo(0,0)},
+  pick(){memo();S.pick=true;S.ed=null;S.v="today";location.hash="today";render();scrollTo(0,0)},
+  tpl(b){const c=b.dataset.n,t=TPL[+c],had=D.days.length>0;if(!had||c!==D.cur){if(had)D.slots[D.cur]=D.days;
+      D.days=D.slots[c]||(t?t.days.map(([name,wds,l])=>({id:uid("d"),name,wds:[...wds],items:l.map(x=>{const[s,lo,hi,rest]=x.split("|"),k=uid("e");D.ex[k]={name:ANY,bw:false};return{k,n:+s,lo:+lo,hi:+hi,rest:+rest}})})):[{id:uid("d"),name:"운동 1",wds:[],items:[]}]);delete D.slots[c];D.cur=c;save()}
+    try{navigator.storage?.persist?.()}catch{}const none=!D.days.some(d=>d.items.length);S.pick=false;S.from="pick";S.ed=null;setToday();S.open=none?D.days[0].id:"";S.v=none?"routine":"today";location.hash=S.v;render();scrollTo(0,0)},
+  day(b){memo();S.ed=null;S.day=b.dataset.k;S.auto=false;render()},back(){memo();setToday();render();scrollTo(0,0)},goadd(){S.pick=false;S.v="routine";S.ed={day:S.day,k:"",name:"",n:3,lo:8,hi:12,rest:90,bw:false};location.hash="routine";render();$("e-name").focus()},
   inc(b){bump(b,1)},dec(b){bump(b,-1)},
   ck(b){const{k,i}=b.dataset;let d;edit(k,a=>{d=a[i].d=!a[i].d});patch(k);head();if(d&&S.date===today())rest(exOf(k).rest)},
   up(b){edit(b.dataset.k,a=>a.forEach(s=>{if(!s.d)s.w=+b.dataset.w}));patch(b.dataset.k)},
   add(b){edit(b.dataset.k,a=>a.length<30&&a.push({...a.at(-1),d:false}));redo(b)},sub(b){edit(b.dataset.k,a=>a.pop());redo(b)},
   tplus(){T.end=Math.max(T.end,Date.now())+30000;T.rang=0;run()},toff(){T.end=0;run()},
   mon(b){const[y,m]=S.mon.split("-").map(Number);S.mon=new Date(Date.UTC(y,m-1+ +b.dataset.n,1)).toISOString().slice(0,7);render()},sel(b){S.sel=b.dataset.d;S.del="";render()},
-  open(b){S.ed=null;S.date=S.sel;S.day=b.dataset.k;S.auto=S.sel===today();S.v="today";location.hash="today";render();scrollTo(0,0)},
+  open(b){S.ed=null;S.pick=false;S.date=S.sel;S.day=b.dataset.k;S.auto=S.sel===today();S.v="today";location.hash="today";render();scrollTo(0,0)},
   del(b){S.del=b.dataset.id;render()},delno(){S.del="";render()},delyes(b){delete D.logs[b.dataset.id];S.del="";save();if(!dayOf(S.day))setToday();render()},
   ed(b){memo();const{k,d}=b.dataset,e=dayOf(d).items.find(x=>x.k===k);S.ed={day:d,...e,name:nm(k),bw:bw(k)};render();$("e-name").focus()},exadd(b){S.ed={day:b.dataset.d,k:"",name:"",n:3,lo:8,hi:12,rest:90,bw:false};render();$("e-name").focus()},edno(){S.ed=null;render()},
   exdel(){const d=dayOf(S.ed.day);d.items=d.items.filter(e=>e.k!==S.ed.k);S.ed=null;save();render()},
@@ -291,7 +296,7 @@ const ACT={
   imp(){$("imp").click()},impyes(){D=pend;pend=null;S.ed=null;save();setToday();render();say("백업을 불러왔어요.")},impno(){pend=null;render()},
   async copy(){const r=[["날짜","운동","종목","세트","무게(kg)","횟수"]];for(const l of logs())for(const k in l.ex)did(l.ex[k]).forEach((s,i)=>r.push([l.date,l.name,at(k),i+1,s.w,s.r].map(x=>/^[=+\-@]/.test(x)?"'"+x:x)));try{await navigator.clipboard.writeText(r.map(x=>x.join("\t")).join("\n"));say(r.length-1+"세트를 복사했어요. 엑셀이나 구글 시트에 붙여넣으세요.")}catch{say("복사하지 못했어요. 다시 눌러 주세요.")}},
   async inst(){const p=inst;inst=null;await p.prompt();render()}};
-addEventListener("click",e=>{if(S.pick&&e.target.closest("#tabs a")){S.pick=false;render()}const b=e.target.closest("[data-a]");if(b&&!b.disabled)ACT[b.dataset.a](b)});
+addEventListener("click",e=>{if(S.v==="today"&&!S.pick&&D.days.length&&e.target.closest("#tab-today")){memo();if(S.date!==today())setToday();S.ed=null;S.pick=true;render();scrollTo(0,0)}const b=e.target.closest("[data-a]");if(b&&!b.disabled)ACT[b.dataset.a](b)});
 addEventListener("submit",e=>{e.preventDefault();if(e.target.id==="edf"&&S.ed)saveEd()});
 addEventListener("focusin",e=>{if(e.target.matches(".st input")||e.target.id==="e-name"&&e.target.value===ANY)e.target.select()});
 addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches(".st input"))e.target.blur()});
@@ -301,7 +306,7 @@ addEventListener("change",async e=>{const t=e.target;if(t.id==="exsel"){S.ex=t.v
   else if(t.id==="imp"&&t.files[0]){let r=null;try{r=clean(JSON.parse(await t.files[0].text()))}catch{}t.value="";if(!r)return say("운동 기록 백업 파일이 아니에요.");if(!D.days.length&&!Object.keys(D.logs).length){pend=r;ACT.impyes()}else{pend=r;render();$("impy")?.focus()}}
   else if(t.dataset.f){t.dataset.ok=1;setVal(t.dataset.k,+t.dataset.i,t.dataset.f,t.value)}});
 const route=()=>{const h=location.hash.slice(1);return VIEWS.some(v=>v[0]===h)?h:"home"};
-addEventListener("hashchange",()=>{const v=route();if(v===S.v)return;memo();S.pick=false;S.v=v;S.del=S.ask="";S.ed=null;if(v==="today"&&!dayOf(S.day)&&!cur())setToday();render();scrollTo(0,0)});
+addEventListener("hashchange",()=>{const v=route();if(v===S.v)return;memo();S.pick=v==="today"&&D.days.length>0;S.v=v;S.del=S.ask="";S.ed=null;if(v==="today")setToday();render();scrollTo(0,0)});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)memo();else if(S.auto&&S.date!==today()&&Date.now()-touch>108e5){setToday();render()}});
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();inst=e;if(S.v==="routine")later()});
 D=read();setToday();S.v=route();
